@@ -1,0 +1,262 @@
+# ─────────────────────────────────────────────────────────────
+#  Assinatura na tela · Power Apps Canvas · RESPONSIVO
+#  Grava a assinatura como imagem numa lista do SharePoint (coluna Imagem)
+#  100% SVG em volta · sem PCF · sem licença premium
+#
+#  Na lista do SharePoint, crie as colunas:
+#  • Assinatura   → Imagem
+#  • AssinadoPor  → Uma linha de texto
+#  • AssinadoEm   → Data e hora
+#
+#  Como usar:
+#  1. Copie este bloco inteiro
+#  2. No Power Apps Studio, clique com o botão direito na tela > Colar
+#  3. No OnSelect de btnAssinConfirmar, troque a linha marcada pelo seu Patch
+#  4. Para exibir uma assinatura salva em outra tela, use num controle Imagem:
+#       ThisItem.Assinatura
+#
+#  Responsivo: a largura acompanha a tela (máx. 640 px).
+#  Abaixo de 520 px, o rodapé empilha status e botões.
+#
+#  Observação: assinatura desenhada é um registro de aceite (vistoria,
+#  entrega, checklist). Não substitui assinatura digital ICP-Brasil.
+# ─────────────────────────────────────────────────────────────
+- conAssinatura:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =40
+      Y: =40
+      Width: =Max(300, Min(640, Parent.Width - Self.X * 2))
+      Height: =If(Self.Width < 520, 468, 432)
+      Fill: =RGBA(0, 0, 0, 0)
+      BorderThickness: =0
+      DropShadow: =DropShadow.None
+    Children:
+      # ── Cartão, cabeçalho, quadro e rodapé (uma única imagem SVG) ──
+      - imgAssinFundo:
+          Control: Image@2.2.3
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            ImagePosition: =ImagePosition.Fit
+            Image: |-
+              =With(
+                  {
+                      W: Round(Self.Width, 0),
+                      H: Round(Self.Height, 0),
+                      compacto: Self.Width < 520,
+                      assinou: Coalesce(varAssinou, false),
+                      assinado: Coalesce(varAssinado, false)
+                  },
+                  With(
+                      {
+                          meio: RoundDown(W / 2, 0),
+                          yS: If(compacto, 394, 404),
+                          yB: If(compacto, 414, 384),
+                          status: If(
+                              assinado,
+                                  "Assinado em " & Text(varAssinadoEm, If(compacto, "dd/mm", "dd/mm/yyyy")) & " às " & Text(varAssinadoEm, "hh:mm"),
+                              assinou, "Pronto para confirmar",
+                              "Aguardando assinatura"
+                          ),
+                          corS: If(assinado, "#00807C", assinou, "#EEA722", "#C9D2D2")
+                      },
+                      "data:image/svg+xml;utf8," & EncodeUrl(
+                          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                          "<rect x='0.5' y='0.5' width='" & (W - 1) & "' height='" & (H - 1) & "' rx='16' fill='#FFFFFF' stroke='#E1E7E7'/>" &
+                          // cabeçalho
+                          "<rect x='20' y='20' width='40' height='40' rx='10' fill='#E6F2F2'/>" &
+                          "<path d='M31 48 L33 41 L45 29 A2.8 2.8 0 0 1 49 33 L37 45 Z M43 31 L47 35 M30 52 H50' fill='none' stroke='#00807C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>" &
+                          "<text x='72' y='37' font-size='16' font-weight='700' fill='#1F2A2A'>Assinatura</text>" &
+                          "<text x='72' y='56' font-size='13' fill='#5F6767'>" & If(compacto, "Assine no quadro", "Assine com o dedo ou o mouse dentro do quadro") & "</text>" &
+                          If(
+                              assinado,
+                              "<rect x='" & (W - 112) & "' y='26' width='92' height='26' rx='13' fill='#E6F2F2'/><path d='M" & (W - 98) & " 39 L" & (W - 94) & " 43 L" & (W - 87) & " 35' fill='none' stroke='#00807C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/><text x='" & (W - 80) & "' y='43.5' font-size='12' font-weight='700' fill='#005B58'>Assinado</text>",
+                              "<rect x='" & (W - 104) & "' y='26' width='84' height='26' rx='13' fill='#F2F6F6'/><text x='" & (W - 62) & "' y='43.5' font-size='12' font-weight='700' text-anchor='middle' fill='#5F6767'>Pendente</text>"
+                          ) &
+                          // quadro de assinatura
+                          "<rect x='20.5' y='84.5' width='" & (W - 41) & "' height='199' rx='12' fill='#FAFCFC' stroke='" & If(assinado, "#9CCFCC", "#C9D2D2") & "' stroke-dasharray='6 5'/>" &
+                          "<line x1='52' y1='244' x2='" & (W - 52) & "' y2='244' stroke='#C9D2D2' stroke-width='1.2'/>" &
+                          "<path d='M38 234 L46 242 M46 234 L38 242' stroke='#A9AEAE' stroke-width='1.6' stroke-linecap='round'/>" &
+                          If(assinou, "", "<text x='" & meio & "' y='190' font-size='15' text-anchor='middle' fill='#A9AEAE'>Assine aqui</text>") &
+                          // rótulo do nome
+                          "<text x='22' y='304' font-size='10' font-weight='700' letter-spacing='.8' fill='#77787B'>NOME DE QUEM ASSINA</text>" &
+                          // rodapé
+                          "<line x1='20' y1='" & (yS - 28) & "' x2='" & (W - 20) & "' y2='" & (yS - 28) & "' stroke='#EEF1F1'/>" &
+                          "<circle cx='28' cy='" & yS & "' r='4' fill='" & corS & "'/>" &
+                          "<text x='40' y='" & (yS + 5) & "' font-size='13' fill='#2E3A3A'>" & status & "</text>" &
+                          "<text x='" & (W - 196) & "' y='" & (yB + 23) & "' font-size='14' font-weight='600' text-anchor='middle' fill='#005B58'>Limpar</text>" &
+                          "<rect x='" & (W - 140) & "' y='" & yB & "' width='120' height='36' rx='10' fill='" & If(assinou && !assinado, "#00807C", "#B3D9D7") & "'/>" &
+                          "<path d='M" & (W - 118) & " " & (yB + 18) & " L" & (W - 114) & " " & (yB + 22) & " L" & (W - 106) & " " & (yB + 14) & "' fill='none' stroke='#FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>" &
+                          "<text x='" & (W - 98) & "' y='" & (yB + 23) & "' font-size='14' font-weight='600' fill='#FFFFFF'>Confirmar</text>" &
+                          "</svg>"
+                      )
+                  )
+              )
+      # ── Caneta (fica por cima do quadro) ──
+      - penAssinatura:
+          Control: PenInput@2.2.0
+          Properties:
+            X: =24
+            Y: =88
+            Width: =Parent.Width - 48
+            Height: =192
+            Mode: =PenMode.Draw
+            Color: =RGBA(31, 42, 42, 1)
+            Size: =3
+            ShowControls: =false
+            Fill: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            DisplayMode: =If(Coalesce(varAssinado, false), DisplayMode.View, DisplayMode.Edit)
+            OnSelect: =Set(varAssinou, true)
+      # ── Nome de quem assina ──
+      - txtAssinNome:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =20
+            Y: =312
+            Width: =Parent.Width - 40
+            Height: =44
+            Default: =User().FullName
+            HintText: ="Nome completo"
+            Font: =Font.'Segoe UI'
+            Size: =11
+            Color: =RGBA(31, 42, 42, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            BorderThickness: =1
+            FocusedBorderThickness: =1
+            BorderColor: =RGBA(213, 219, 219, 1)
+            HoverBorderColor: =RGBA(160, 172, 172, 1)
+            FocusedBorderColor: =RGBA(0, 128, 124, 1)
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            DisplayMode: =If(Coalesce(varAssinado, false), DisplayMode.View, DisplayMode.Edit)
+      # ── Botões ──
+      - btnAssinLimpar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            Tooltip: ="Limpar e assinar de novo"
+            X: =Parent.Width - 244
+            Y: =If(Parent.Width < 520, 414, 384)
+            Width: =96
+            Height: =36
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 128, 124, 0.07)
+            PressedFill: =RGBA(0, 128, 124, 0.14)
+            BorderThickness: =0
+            BorderColor: =RGBA(0, 0, 0, 0)
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            OnSelect: |-
+              =Reset(penAssinatura);
+              Set(varAssinou, false);
+              Set(varAssinado, false);
+              Set(varAssinaturaImg, Blank())
+      - btnAssinConfirmar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            Tooltip: ="Confirmar assinatura"
+            X: =Parent.Width - 140
+            Y: =If(Parent.Width < 520, 414, 384)
+            Width: =120
+            Height: =36
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 40, 38, 0.14)
+            PressedFill: =RGBA(0, 40, 38, 0.24)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            BorderColor: =RGBA(0, 0, 0, 0)
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            DisplayMode: =If(Coalesce(varAssinou, false) && !Coalesce(varAssinado, false), DisplayMode.Edit, DisplayMode.Disabled)
+            OnSelect: |-
+              =If(
+                  IsBlank(Trim(txtAssinNome.Text)),
+                  Notify("Informe o nome de quem assina.", NotificationType.Warning),
+                  With(
+                      {
+                          img: penAssinatura.Image,
+                          quando: Now()
+                      },
+                      IfError(
+                          // ═══ TROQUE A LINHA ABAIXO PELO SEU PATCH ═══
+                          // Patch(Vistorias, galVistorias.Selected, {Assinatura: img, AssinadoPor: Trim(txtAssinNome.Text), AssinadoEm: quando});
+                          true,
+                          Notify("Não foi possível salvar. " & FirstError.Message, NotificationType.Error),
+                          Set(varAssinaturaImg, img);
+                          Set(varAssinadoPor, Trim(txtAssinNome.Text));
+                          Set(varAssinadoEm, quando);
+                          Set(varAssinado, true);
+                          Notify("Assinatura registrada.", NotificationType.Success)
+                      )
+                  )
+              )
+
+# ─────────────────────────────────────────────────────────────
+#  OPCIONAL · Como a assinatura fica depois de salva
+#  Mostra a imagem que foi gravada na coluna Imagem.
+#  Em outra tela, troque varAssinaturaImg por ThisItem.Assinatura
+# ─────────────────────────────────────────────────────────────
+- conAssinaturaSalva:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      X: =conAssinatura.X
+      Y: =conAssinatura.Y + conAssinatura.Height + 16
+      Width: =conAssinatura.Width
+      Height: =196
+      Visible: =!IsBlank(varAssinaturaImg)
+      Fill: =RGBA(0, 0, 0, 0)
+      BorderThickness: =0
+      DropShadow: =DropShadow.None
+    Children:
+      - imgAssinSalvaFundo:
+          Control: Image@2.2.3
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            ImagePosition: =ImagePosition.Fit
+            Image: |-
+              =With(
+                  {W: Round(Self.Width, 0), H: Round(Self.Height, 0)},
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & W & " " & H & "' font-family='Segoe UI, Inter, Arial, sans-serif'>" &
+                      "<rect x='0.5' y='0.5' width='" & (W - 1) & "' height='" & (H - 1) & "' rx='16' fill='#FFFFFF' stroke='#E1E7E7'/>" &
+                      "<text x='20' y='32' font-size='10' font-weight='700' letter-spacing='.8' fill='#77787B'>COMO FICA SALVO NA LISTA</text>" &
+                      "<line x1='40' y1='146' x2='" & (W - 40) & "' y2='146' stroke='#C9D2D2' stroke-width='1.2'/>" &
+                      "<text x='20' y='174' font-size='13' font-weight='600' fill='#1F2A2A'>" & Substitute(Substitute(varAssinadoPor, "&", "&amp;"), "<", "&lt;") & "</text>" &
+                      "<text x='" & (W - 20) & "' y='174' font-size='12' text-anchor='end' fill='#5F6767'>" & Text(varAssinadoEm, "dd/mm/yyyy hh:mm") & "</text>" &
+                      "</svg>"
+                  )
+              )
+      - imgAssinSalva:
+          Control: Image@2.2.3
+          Properties:
+            X: =20
+            Y: =44
+            Width: =Parent.Width - 40
+            Height: =100
+            ImagePosition: =ImagePosition.Fit
+            # em outra tela: ThisItem.Assinatura
+            Image: =varAssinaturaImg
