@@ -1,0 +1,230 @@
+- conSidebar:
+    Control: GroupContainer@1.3.0
+    Variant: ManualLayout
+    Properties:
+      X: =0
+      Y: =0
+      Width: =If(Coalesce(gblMenuRecolhido, Parent.Width < 900), 76, Min(300, Parent.Width))
+      Height: =Parent.Height
+      Fill: =RGBA(255, 255, 255, 1)
+      BorderThickness: =0
+      DropShadow: =DropShadow.Semilight
+      RadiusTopLeft: =0
+      RadiusBottomLeft: =0
+      RadiusTopRight: =22
+      RadiusBottomRight: =22
+    Children:
+      - imgGlass:
+          Control: Image@2.2.3
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            ImagePosition: =ImagePosition.Stretch
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl(
+                  "<svg xmlns='http://www.w3.org/2000/svg' width='" & Self.Width & "' height='" & Self.Height & "'>" &
+                  "<defs><filter id='b' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='45'/></filter></defs>" &
+                  "<rect width='100%' height='100%' fill='#F4F8F7'/>" &
+                  "<circle cx='20' cy='40' r='100' fill='#007E7A' opacity='0.28' filter='url(#b)'/>" &
+                  "<circle cx='100%' cy='48%' r='90' fill='#ECB11F' opacity='0.16' filter='url(#b)'/>" &
+                  "<circle cx='30' cy='92%' r='110' fill='#00A19C' opacity='0.24' filter='url(#b)'/>" &
+                  "<rect width='100%' height='100%' fill='#FFFFFF' opacity='0.62'/>" &
+                  "</svg>"
+              )
+      - imgHeader:
+          Control: Image@2.2.3
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =84
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl(
+                  "<svg xmlns='http://www.w3.org/2000/svg' width='" & Self.Width & "' height='84' font-family='Segoe UI, Arial'>" &
+                  "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#00A19C'/><stop offset='1' stop-color='#006B68'/></linearGradient></defs>" &
+                  "<rect x='16' y='20' width='44' height='44' rx='12' fill='url(#g)'/>" &
+                  "<g fill='none' stroke='#FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M28 53v-7M35 53v-11M42 53v-8M49 53v-15'/><path d='M27 40l8-8 6 5 9-9'/></g>" &
+                  If(Self.Width > 150,
+                      "<text x='72' y='40' font-size='16' font-weight='700' fill='#1F2D2B'>Gestão Orçamentária</text>" &
+                      "<text x='72' y='57' font-size='10' fill='#7C918D'>PLANEJAMENTO E CONTROLE</text>",
+                      ""
+                  ) &
+                  "</svg>"
+              )
+      - imgToggle:
+          Control: Image@2.2.3
+          Properties:
+            X: =If(Parent.Width > 150, Parent.Width - 44, 22)
+            Y: =If(Parent.Width > 150, 26, 74)
+            Width: =32
+            Height: =32
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl(
+                  "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'>" &
+                  "<rect x='0.5' y='0.5' width='31' height='31' rx='9' fill='#FFFFFF' fill-opacity='0.8' stroke='#D5E5E2'/>" &
+                  "<path d='" & If(conSidebar.Width > 150, "M18 10l-6 6 6 6", "M14 10l6 6-6 6") & "' fill='none' stroke='#007E7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>" &
+                  "</svg>"
+              )
+      - btnToggle:
+          Control: Classic/Button@2.2.0
+          Properties:
+            X: =imgToggle.X
+            Y: =imgToggle.Y
+            Width: =32
+            Height: =32
+            Text: =""
+            Tooltip: =If(conSidebar.Width > 150, "Recolher menu", "Expandir menu")
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 126, 122, 0.07)
+            PressedFill: =RGBA(0, 126, 122, 0.10)
+            BorderColor: =RGBA(0, 0, 0, 0)
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            FocusedBorderThickness: =1
+            FocusedBorderColor: =RGBA(0, 126, 122, 0.35)
+            RadiusTopLeft: =9
+            RadiusTopRight: =9
+            RadiusBottomLeft: =9
+            RadiusBottomRight: =9
+            OnSelect: =Set(gblMenuRecolhido, conSidebar.Width > 150)
+      - galMenu:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            X: =0
+            Y: =If(Parent.Width > 150, 92, 118)
+            Width: =Parent.Width
+            Height: =Parent.Height - Self.Y - 76
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Items: |-
+              =Filter(
+                  Table(
+                      {Id: "s1",    Tipo: "sec",  Pai: "",     Texto: "VISÃO GERAL",                Seta: "",      Icone: ""},
+                      {Id: "dash",  Tipo: "item", Pai: "",     Texto: "Dashboard",                  Seta: "",      Icone: "<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>"},
+                      {Id: "s2",    Tipo: "sec",  Pai: "",     Texto: "ORÇAMENTO",                  Seta: "",      Icone: ""},
+                      {Id: "plan",  Tipo: "item", Pai: "",     Texto: "Planejamento orçamentário",  Seta: "grupo", Icone: "<path d='M19 7V4H5a2 2 0 0 0 0 4h15v4M3 6v13a2 2 0 0 0 2 2h15v-4'/><path d='M18 12a2 2 0 0 0 0 4h4v-4z'/>"},
+                      {Id: "anual", Tipo: "sub",  Pai: "plan", Texto: "Orçamento anual",            Seta: "",      Icone: ""},
+                      {Id: "verba", Tipo: "sub",  Pai: "plan", Texto: "Distribuição de verba",      Seta: "",      Icone: ""},
+                      {Id: "exec",  Tipo: "item", Pai: "",     Texto: "Execução orçamentária",      Seta: "",      Icone: "<path d='M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3z'/><path d='M9 8h6M9 12h4'/>"},
+                      {Id: "s3",    Tipo: "sec",  Pai: "",     Texto: "CADASTROS E GOVERNANÇA",     Seta: "",      Icone: ""},
+                      {Id: "colet", Tipo: "item", Pai: "",     Texto: "Coletores de custos",        Seta: "link",  Icone: "<path d='M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 12h8'/>"},
+                      {Id: "centr", Tipo: "item", Pai: "",     Texto: "Centros de custo",           Seta: "link",  Icone: "<circle cx='12' cy='5' r='2.5'/><circle cx='5' cy='19' r='2.5'/><circle cx='19' cy='19' r='2.5'/><path d='M12 7.5V12M5 16.5V12h14v4.5'/>"},
+                      {Id: "resp",  Tipo: "item", Pai: "",     Texto: "Responsáveis",               Seta: "link",  Icone: "<circle cx='9' cy='8' r='4'/><path d='M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 14a7 7 0 0 1 4 7'/>"},
+                      {Id: "aprov", Tipo: "item", Pai: "",     Texto: "Aprovações",                 Seta: "link",  Icone: "<circle cx='6' cy='18' r='3'/><circle cx='18' cy='6' r='3'/><path d='M6 3v12M18 9a9 9 0 0 1-9 9'/>"},
+                      {Id: "s4",    Tipo: "sec",  Pai: "",     Texto: "ANÁLISES",                   Seta: "",      Icone: ""},
+                      {Id: "rel",   Tipo: "item", Pai: "",     Texto: "Relatórios e indicadores",   Seta: "",      Icone: "<path d='M3 21h18M6 17v-5M12 17V5M18 17V9'/>"}
+                  ),
+                  Pai = "" || (conSidebar.Width > 150 && Pai = Coalesce(gblMenuAberto, "plan"))
+              )
+          Children:
+            - imgItem:
+                Control: Image@2.2.3
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =Parent.TemplateHeight
+                  Image: |-
+                    =With(
+                        {
+                            w: Self.Width,
+                            aberto: conSidebar.Width > 150,
+                            sel: ThisItem.Id = Coalesce(gblMenuSel, "dash") || (ThisItem.Id = "plan" && Coalesce(gblMenuSel, "dash") in ["anual", "verba"] && (conSidebar.Width <= 150 || Coalesce(gblMenuAberto, "plan") <> "plan"))
+                        },
+                        "data:image/svg+xml;utf8," & EncodeUrl(
+                            "<svg xmlns='http://www.w3.org/2000/svg' width='" & w & "' height='46' font-family='Segoe UI, Arial'>" &
+                            Switch(ThisItem.Tipo,
+                                "sec",
+                                    If(aberto,
+                                        "<text x='18' y='32' font-size='11' font-weight='600' fill='#7C918D'>" & ThisItem.Texto & "</text>",
+                                        "<path d='M22 23h32' stroke='#CFE0DD' stroke-width='1.5'/>"
+                                    ),
+                                "sub",
+                                    If(sel, "<rect x='12' y='2' width='" & (w - 24) & "' height='42' rx='11' fill='#007E7A'/>", "") &
+                                    "<circle cx='30' cy='23' r='5.5' fill='none' stroke='" & If(sel, "#FFFFFF", "#00A19C") & "' stroke-width='1.5'/><circle cx='30' cy='23' r='2.5' fill='" & If(sel, "#FFFFFF", "#00A19C") & "'/>" &
+                                    "<text x='48' y='28' font-size='14' fill='" & If(sel, "#FFFFFF", "#4F6662") & "' font-weight='" & If(sel, "700", "400") & "'>" & ThisItem.Texto & "</text>",
+                                If(sel, "<rect x='12' y='2' width='" & (w - 24) & "' height='42' rx='11' fill='#007E7A'/>", "") &
+                                "<g transform='translate(28,13) scale(0.833)' fill='none' stroke='" & If(sel, "#FFFFFF", "#4F6662") & "' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>" & ThisItem.Icone & "</g>" &
+                                If(aberto,
+                                    "<text x='62' y='28' font-size='14' font-weight='600' fill='" & If(sel, "#FFFFFF", "#22332F") & "'>" & ThisItem.Texto & "</text>" &
+                                    If(ThisItem.Seta <> "",
+                                        "<g transform='translate(" & (w - 38) & ",23)' fill='none' stroke='" & If(sel, "#FFFFFF", "#8AA09C") & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='" &
+                                        If(ThisItem.Seta = "link", "M-2 -5l5 5-5 5", Coalesce(gblMenuAberto, "plan") = ThisItem.Id, "M-5 -2l5 5 5-5", "M-2 -5l5 5-5 5") &
+                                        "'/></g>",
+                                        ""
+                                    ),
+                                    ""
+                                )
+                            ) &
+                            "</svg>"
+                        )
+                    )
+            - btnItem:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  X: =12
+                  Y: =2
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =Parent.TemplateHeight - 4
+                  Text: =""
+                  Visible: =ThisItem.Tipo <> "sec"
+                  Tooltip: =If(conSidebar.Width <= 150, ThisItem.Texto, "")
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(0, 126, 122, 0.07)
+                  PressedFill: =RGBA(0, 126, 122, 0.10)
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  Color: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  PressedColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  FocusedBorderThickness: =1
+                  FocusedBorderColor: =RGBA(0, 126, 122, 0.35)
+                  RadiusTopLeft: =11
+                  RadiusTopRight: =11
+                  RadiusBottomLeft: =11
+                  RadiusBottomRight: =11
+                  OnSelect: |-
+                    =If(
+                        ThisItem.Seta = "grupo",
+                            If(
+                                conSidebar.Width <= 150,
+                                    Set(gblMenuRecolhido, false); Set(gblMenuAberto, ThisItem.Id),
+                                Set(gblMenuAberto, If(Coalesce(gblMenuAberto, "plan") = ThisItem.Id, "-", ThisItem.Id))
+                            ),
+                        Set(gblMenuSel, ThisItem.Id)
+                        // Navegação: troque os nomes das telas e descomente
+                        // ; Switch(ThisItem.Id, "dash", Navigate(scrDashboard), "exec", Navigate(scrExecucao))
+                    )
+      - imgUser:
+          Control: Image@2.2.3
+          Properties:
+            X: =0
+            Y: =Parent.Height - 72
+            Width: =Parent.Width
+            Height: =68
+            Image: |-
+              =With(
+                  {nome: Substitute(Substitute(User().FullName, "&", "&amp;"), "<", "&lt;")},
+                  "data:image/svg+xml;utf8," & EncodeUrl(
+                      "<svg xmlns='http://www.w3.org/2000/svg' width='" & Self.Width & "' height='68' font-family='Segoe UI, Arial'>" &
+                      "<path d='M16 1h" & (Self.Width - 32) & "' stroke='#D5E5E2'/>" &
+                      "<circle cx='38' cy='36' r='19' fill='#007E7A'/>" &
+                      "<text x='38' y='41' text-anchor='middle' font-size='14' font-weight='700' fill='#FFFFFF'>" & Upper(Left(nome, 1)) & "</text>" &
+                      If(Self.Width > 150,
+                          "<text x='68' y='33' font-size='13' font-weight='600' fill='#22332F'>" & nome & "</text>" &
+                          "<text x='68' y='50' font-size='11' fill='#7C918D'>Administrador</text>",
+                          ""
+                      ) &
+                      "</svg>"
+                  )
+              )
